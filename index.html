@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SA Elementary Calendar 2026–2027</title>
+<style>
+  :root {
+    --no-school: #ef4444;
+    --no-school-bg: #fef2f2;
+    --assessment: #8b5cf6;
+    --assessment-bg: #f5f3ff;
+    --first-last-day: #16a34a;
+    --first-last-day-bg: #f0fdf4;
+    --half-day: #f59e0b;
+    --half-day-bg: #fffbeb;
+    --orientation: #0ea5e9;
+    --orientation-bg: #f0f9ff;
+    --special: #db2777;
+    --special-bg: #fdf2f8;
+    --grade-event: #0d9488;
+    --grade-event-bg: #f0fdfa;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8fafc;
+    color: #1e293b;
+    min-height: 100vh;
+  }
+
+  header {
+    background: #1e293b;
+    color: white;
+    padding: 20px 24px;
+  }
+  header h1 { font-size: 1.3rem; font-weight: 700; }
+  header p { font-size: 0.8rem; color: #94a3b8; margin-top: 2px; }
+
+  .controls {
+    background: white;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .grade-filters {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .grade-filters label { font-size: 0.8rem; font-weight: 600; color: #64748b; margin-right: 4px; }
+
+  .grade-btn {
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 2px solid #e2e8f0;
+    background: white;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: #475569;
+  }
+  .grade-btn:hover { border-color: #94a3b8; }
+  .grade-btn.active {
+    background: #1e293b;
+    border-color: #1e293b;
+    color: white;
+  }
+
+  .view-toggle {
+    display: flex;
+    gap: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-left: auto;
+  }
+  .view-btn {
+    padding: 6px 14px;
+    background: white;
+    border: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #64748b;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .view-btn:first-child { border-right: 1px solid #e2e8f0; }
+  .view-btn.active { background: #1e293b; color: white; }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 24px;
+    background: white;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: #475569;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* LIST VIEW */
+  #list-view { padding: 20px 24px; max-width: 900px; }
+
+  .month-section { margin-bottom: 32px; }
+  .month-heading {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 10px;
+  }
+
+  .event-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    border-left: 3px solid transparent;
+  }
+  .event-date {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #475569;
+    min-width: 140px;
+    padding-top: 1px;
+    line-height: 1.4;
+  }
+  .event-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .event-note {
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-top: 2px;
+  }
+  .event-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin-left: auto;
+    white-space: nowrap;
+    align-self: flex-start;
+    margin-top: 1px;
+  }
+
+  /* CALENDAR VIEW */
+  #calendar-view { padding: 20px 24px; }
+
+  .cal-month { margin-bottom: 32px; }
+  .cal-month-title {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 10px;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  .cal-dow {
+    text-align: center;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #94a3b8;
+    padding: 4px;
+    text-transform: uppercase;
+  }
+  .cal-cell {
+    background: white;
+    border: 1px solid #f1f5f9;
+    border-radius: 6px;
+    min-height: 72px;
+    padding: 4px;
+    position: relative;
+  }
+  .cal-cell.empty { background: transparent; border-color: transparent; }
+  .cal-cell.today { border-color: #3b82f6; }
+  .cal-day-num {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #94a3b8;
+    margin-bottom: 2px;
+  }
+  .cal-cell.today .cal-day-num { color: #3b82f6; }
+  .cal-event-pip {
+    font-size: 0.63rem;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 4px;
+    margin-bottom: 1px;
+    line-height: 1.5;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: default;
+  }
+
+  .no-events {
+    text-align: center;
+    padding: 60px 20px;
+    color: #94a3b8;
+    font-size: 0.9rem;
+  }
+
+  /* Type colors */
+  .type-no-school    { background: var(--no-school-bg); border-left-color: var(--no-school); }
+  .type-assessment   { background: var(--assessment-bg); border-left-color: var(--assessment); }
+  .type-first-last   { background: var(--first-last-day-bg); border-left-color: var(--first-last-day); }
+  .type-half-day     { background: var(--half-day-bg); border-left-color: var(--half-day); }
+  .type-orientation  { background: var(--orientation-bg); border-left-color: var(--orientation); }
+  .type-special      { background: var(--special-bg); border-left-color: var(--special); }
+  .type-grade-event  { background: var(--grade-event-bg); border-left-color: var(--grade-event); }
+
+  .tag-no-school    { background: var(--no-school-bg); color: var(--no-school); }
+  .tag-assessment   { background: var(--assessment-bg); color: var(--assessment); }
+  .tag-first-last   { background: var(--first-last-day-bg); color: var(--first-last-day); }
+  .tag-half-day     { background: var(--half-day-bg); color: var(--half-day); }
+  .tag-orientation  { background: var(--orientation-bg); color: var(--orientation); }
+  .tag-special      { background: var(--special-bg); color: var(--special); }
+  .tag-grade-event  { background: var(--grade-event-bg); color: var(--grade-event); }
+
+  .pip-no-school    { background: var(--no-school-bg); color: var(--no-school); }
+  .pip-assessment   { background: var(--assessment-bg); color: var(--assessment); }
+  .pip-first-last   { background: var(--first-last-day-bg); color: var(--first-last-day); }
+  .pip-half-day     { background: var(--half-day-bg); color: var(--half-day); }
+  .pip-orientation  { background: var(--orientation-bg); color: var(--orientation); }
+  .pip-special      { background: var(--special-bg); color: var(--special); }
+  .pip-grade-event  { background: var(--grade-event-bg); color: var(--grade-event); }
+
+  .hidden { display: none; }
+
+  .export-btn {
+    padding: 6px 14px;
+    background: #1e293b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s;
+  }
+  .export-btn:hover { background: #334155; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Success Academy 2026–2027 Elementary Calendar</h1>
+  <p>All dates subject to change · Half-day Wednesdays unless noted</p>
+</header>
+
+<div class="controls">
+  <div class="grade-filters">
+    <label>GRADE</label>
+    <button class="grade-btn" data-grade="K">K</button>
+    <button class="grade-btn active" data-grade="1">1</button>
+    <button class="grade-btn active" data-grade="2">2</button>
+    <button class="grade-btn" data-grade="3">3</button>
+    <button class="grade-btn" data-grade="4">4</button>
+    <button class="grade-btn" data-grade="all" id="all-btn">All</button>
+  </div>
+  <button class="export-btn" id="export-btn">⬇ Export .ics</button>
+  <div class="view-toggle">
+    <button class="view-btn active" id="list-btn">☰ List</button>
+    <button class="view-btn" id="cal-btn">▦ Calendar</button>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--no-school)"></div> No School</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--first-last-day)"></div> First / Last Day</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--half-day)"></div> Half Day</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--assessment)"></div> Assessments / Exams</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--orientation)"></div> Orientation</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--special)"></div> Special Event</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--grade-event)"></div> Grade-Specific</div>
+</div>
+
+<div id="list-view"></div>
+<div id="calendar-view" class="hidden"></div>
+
+<script>
+// ── Data ─────────────────────────────────────────────────────────────────────
+// grades: array of grade strings (K,1,2,3,4). null = all.
+// type: no-school | first-last | half-day | assessment | orientation | special | grade-event
+// start/end: ISO date strings or null for TBD
+
+const EVENTS = [
+  // AUGUST 2026
+  { start:'2026-08-12', end:null,         grades:['3','4'], type:'first-last',  name:'First Day of School', note:'Returning Scholars (Grades 3–4)' },
+  { start:'2026-08-12', end:'2026-08-14', grades:['3','4'], type:'half-day',    name:'Half Days', note:'Returning Scholars (Grades 3–4)' },
+  { start:'2026-08-17', end:null,         grades:['1','2'], type:'first-last',  name:'First Day of School', note:'Returning Scholars (Grades 1–2)' },
+  { start:'2026-08-17', end:'2026-08-18', grades:['1','2'], type:'half-day',    name:'Half Days', note:'Returning Scholars (Grades 1–2)' },
+  { start:'2026-08-18', end:'2026-08-19', grades:['1','2','3','4'], type:'orientation', name:'Scholar Orientation', note:'New Scholars — one day during this window' },
+  { start:'2026-08-24', end:null,         grades:['1','2','3','4'], type:'first-last',  name:'First Day of School', note:'New Scholars' },
+  // SEPTEMBER 2026
+  { start:'2026-09-07', end:null,         grades:null,      type:'no-school',   name:'No School: Labor Day' },
+  { start:'2026-09-08', end:null,         grades:['1','2','3','4'], type:'no-school', name:'No School: Faculty Development Day' },
+  { start:'2026-09-08', end:null,         grades:['K'],     type:'orientation', name:'Scholar Orientation', note:'Kindergarten' },
+  { start:'2026-09-09', end:null,         grades:['K'],     type:'first-last',  name:'First Day of School', note:'Kindergarten' },
+  { start:'2026-09-09', end:'2026-09-18', grades:['K'],     type:'half-day',    name:'Half Days', note:'Kindergarten' },
+  { start:'2026-09-28', end:null,         grades:null,      type:'no-school',   name:'No School: Faculty Development Day' },
+  // OCTOBER 2026
+  { start:'2026-10-19', end:null,         grades:null,      type:'no-school',   name:'No School: Faculty Development Day' },
+  { start:'2026-10-26', end:'2026-10-30', grades:['4'],     type:'grade-event', name:'Rising 5 Parent Tours Window' },
+  // NOVEMBER 2026
+  { start:'2026-11-09', end:null,         grades:null,      type:'no-school',   name:'No School: Faculty Development Day' },
+  { start:'2026-11-09', end:'2026-11-19', grades:['4'],     type:'grade-event', name:'Rising Grade 5 Choice Window' },
+  { start:'2026-11-17', end:'2026-11-19', grades:['1','2','3','4'], type:'assessment', name:'Trimester Assessments', note:'Nov 18 Full Day · Nov 19 Half Day' },
+  { start:'2026-11-20', end:null,         grades:null,      type:'no-school',   name:'No School: Faculty Development Day' },
+  { start:'2026-11-23', end:'2026-11-27', grades:null,      type:'no-school',   name:'No School: Thanksgiving Break' },
+  { start:'2026-11-30', end:null,         grades:null,      type:'no-school',   name:'No School: Faculty Development Day' },
+  // DECEMBER 2026
+  { start:'2026-12-18', end:'2027-01-01', grades:null,      type:'no-school',   name:'No School: Winter Break' },
+  // JANUARY 2027
+  { start:'2027-01-04', end:null,         grades:null,      type:'no-school',   name:'No School: Faculty Development Day' },
+  { start:'2027-01-18', end:null,         grades:null,      type:'no-school',   name:'No School: Martin Luther King Jr. Day' },
+  // FEBRUARY 2027
+  { start:'2027-02-15', end:null,         grades:null,      type:'no-school',   name:"No School: Presidents' Day" },
+  { start:'2027-02-16', end:null,         grades:null,      type:'no-school',   name:'No School: Faculty Development Day' },
+  { start:'2027-02-23', end:'2027-02-25', grades:null,      type:'assessment',  name:'Trimester Assessments', note:'Feb 24 Full Day · Feb 25 Half Day' },
+  { start:'2027-02-26', end:null,         grades:null,      type:'no-school',   name:'No School: Faculty Development Day' },
+  // MARCH 2027
+  { start:'2027-03-01', end:null,         grades:null,      type:'no-school',   name:'No School: Faculty Development Day' },
+  { start:null,         end:null,         grades:null,      type:'special',     name:'Festival of the Performing Arts', note:'Date TBD' },
+  { start:'2027-03-15', end:'2027-03-19', grades:null,      type:'no-school',   name:'No School: Spring Break' },
+  { start:'2027-03-22', end:null,         grades:null,      type:'no-school',   name:'No School: Faculty Development Day' },
+  // MAY 2027
+  { start:'2027-05-05', end:'2027-05-06', grades:['3','4'], type:'assessment',  name:'Official NYS Exams' },
+  { start:'2027-05-12', end:'2027-05-13', grades:['3','4'], type:'assessment',  name:'Official NYS Exams' },
+  { start:'2027-05-14', end:null,         grades:null,      type:'no-school',   name:'No School: Scholar and Staff' },
+  { start:'2027-05-31', end:null,         grades:null,      type:'no-school',   name:'No School: Memorial Day' },
+  // JUNE 2027
+  { start:null,         end:null,         grades:['K'],     type:'special',     name:'Success Stories', note:'Date varies' },
+  { start:null,         end:null,         grades:['4'],     type:'grade-event', name:'Rising Up Ceremony', note:'Date varies' },
+  { start:'2027-06-07', end:'2027-06-09', grades:null,      type:'assessment',  name:'Trimester Assessments', note:'Jun 9 Full Day · Jun 10 Half Day' },
+  { start:'2027-06-11', end:null,         grades:null,      type:'first-last',  name:'Last Day of School' },
+];
+
+const TYPE_LABELS = {
+  'no-school':   'No School',
+  'first-last':  'First/Last Day',
+  'half-day':    'Half Day',
+  'assessment':  'Assessment',
+  'orientation': 'Orientation',
+  'special':     'Special Event',
+  'grade-event': 'Grade Event',
+};
+
+const MONTHS = [
+  { label:'August 2026',    y:2026, m:7  },
+  { label:'September 2026', y:2026, m:8  },
+  { label:'October 2026',   y:2026, m:9  },
+  { label:'November 2026',  y:2026, m:10 },
+  { label:'December 2026',  y:2026, m:11 },
+  { label:'January 2027',   y:2027, m:0  },
+  { label:'February 2027',  y:2027, m:1  },
+  { label:'March 2027',     y:2027, m:2  },
+  { label:'April 2027',     y:2027, m:3  },
+  { label:'May 2027',       y:2027, m:4  },
+  { label:'June 2027',      y:2027, m:5  },
+];
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let activeGrades = new Set(['2']); // default to 2nd grade
+let view = 'list';
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function parseDate(s) { return s ? new Date(s + 'T12:00:00') : null; }
+
+function formatDateRange(ev) {
+  const s = parseDate(ev.start);
+  const e = parseDate(ev.end);
+  if (!s) return 'Date TBD';
+  const fmt = d => d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+  if (!e) return fmt(s);
+  return fmt(s) + ' – ' + fmt(e);
+}
+
+function eventAppliesToGrades(ev, selectedGrades) {
+  if (ev.grades === null) return true;  // all grades
+  return ev.grades.some(g => selectedGrades.has(g));
+}
+
+// Returns every date (as Date objects) that this event spans
+function eventDates(ev) {
+  if (!ev.start) return [];
+  const s = parseDate(ev.start);
+  const e = ev.end ? parseDate(ev.end) : s;
+  const dates = [];
+  const cur = new Date(s);
+  while (cur <= e) {
+    dates.push(new Date(cur));
+    cur.setDate(cur.getDate() + 1);
+  }
+  return dates;
+}
+
+function monthKey(d) { return d.getFullYear() * 100 + d.getMonth(); }
+
+// ── Render List ───────────────────────────────────────────────────────────────
+function renderList() {
+  const container = document.getElementById('list-view');
+  const filtered = EVENTS.filter(ev => eventAppliesToGrades(ev, activeGrades));
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="no-events">No events for selected grade(s).</div>';
+    return;
+  }
+
+  // Group by month label
+  const monthMap = new Map();
+
+  // TBD events go to a special bucket
+  const tbdEvents = [];
+
+  for (const ev of filtered) {
+    if (!ev.start) { tbdEvents.push(ev); continue; }
+    const s = parseDate(ev.start);
+    // Find which month label this belongs to
+    const key = monthKey(s);
+    if (!monthMap.has(key)) monthMap.set(key, { events:[] });
+    monthMap.get(key).events.push(ev);
+  }
+
+  let html = '';
+
+  for (const mo of MONTHS) {
+    const key = mo.y * 100 + mo.m;
+    const bucket = monthMap.get(key);
+    if (!bucket) continue;
+    html += `<div class="month-section">
+      <div class="month-heading">${mo.label}</div>`;
+    for (const ev of bucket.events) {
+      html += `<div class="event-card type-${ev.type}">
+        <div class="event-date">${formatDateRange(ev)}</div>
+        <div>
+          <div class="event-name">${ev.name}</div>
+          ${ev.note ? `<div class="event-note">${ev.note}</div>` : ''}
+        </div>
+        <span class="event-tag tag-${ev.type}">${TYPE_LABELS[ev.type]}</span>
+      </div>`;
+    }
+    html += '</div>';
+  }
+
+  if (tbdEvents.length) {
+    html += `<div class="month-section"><div class="month-heading">Date TBD</div>`;
+    for (const ev of tbdEvents) {
+      html += `<div class="event-card type-${ev.type}">
+        <div class="event-date">TBD</div>
+        <div>
+          <div class="event-name">${ev.name}</div>
+          ${ev.note ? `<div class="event-note">${ev.note}</div>` : ''}
+        </div>
+        <span class="event-tag tag-${ev.type}">${TYPE_LABELS[ev.type]}</span>
+      </div>`;
+    }
+    html += '</div>';
+  }
+
+  container.innerHTML = html;
+}
+
+// ── Render Calendar ───────────────────────────────────────────────────────────
+function renderCalendar() {
+  const container = document.getElementById('calendar-view');
+  const filtered = EVENTS.filter(ev => eventAppliesToGrades(ev, activeGrades));
+
+  // Build a map: "YYYY-MM-DD" → [events]
+  const dayMap = new Map();
+  for (const ev of filtered) {
+    for (const d of eventDates(ev)) {
+      const key = d.toISOString().slice(0,10);
+      if (!dayMap.has(key)) dayMap.set(key, []);
+      dayMap.get(key).push(ev);
+    }
+  }
+
+  const today = new Date().toISOString().slice(0,10);
+  const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  let html = '';
+  for (const mo of MONTHS) {
+    const daysInMonth = new Date(mo.y, mo.m+1, 0).getDate();
+    const firstDow = new Date(mo.y, mo.m, 1).getDay();
+
+    html += `<div class="cal-month"><div class="cal-month-title">${mo.label}</div>
+      <div class="cal-grid">`;
+    for (const d of DOW) html += `<div class="cal-dow">${d}</div>`;
+
+    // leading empty cells
+    for (let i = 0; i < firstDow; i++) html += '<div class="cal-cell empty"></div>';
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const iso = `${mo.y}-${String(mo.m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+      const isToday = iso === today;
+      const evs = dayMap.get(iso) || [];
+      html += `<div class="cal-cell${isToday?' today':''}">
+        <div class="cal-day-num">${day}</div>`;
+      for (const ev of evs.slice(0,3)) {
+        html += `<div class="cal-event-pip pip-${ev.type}" title="${ev.name}">${ev.name.replace('No School: ','')}</div>`;
+      }
+      if (evs.length > 3) html += `<div class="cal-event-pip" style="color:#94a3b8">+${evs.length-3} more</div>`;
+      html += '</div>';
+    }
+
+    html += '</div></div>';
+  }
+
+  container.innerHTML = html;
+}
+
+// ── UI wiring ─────────────────────────────────────────────────────────────────
+function render() {
+  if (view === 'list') {
+    renderList();
+    document.getElementById('list-view').classList.remove('hidden');
+    document.getElementById('calendar-view').classList.add('hidden');
+  } else {
+    renderCalendar();
+    document.getElementById('calendar-view').classList.remove('hidden');
+    document.getElementById('list-view').classList.add('hidden');
+  }
+}
+
+document.querySelectorAll('.grade-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const g = btn.dataset.grade;
+    if (g === 'all') {
+      if (activeGrades.size === 5) {
+        activeGrades.clear();
+      } else {
+        activeGrades = new Set(['K','1','2','3','4']);
+      }
+    } else {
+      if (activeGrades.has(g)) activeGrades.delete(g);
+      else activeGrades.add(g);
+    }
+    // Update button states
+    document.querySelectorAll('.grade-btn[data-grade]').forEach(b => {
+      const bg = b.dataset.grade;
+      if (bg === 'all') {
+        b.classList.toggle('active', activeGrades.size === 5);
+      } else {
+        b.classList.toggle('active', activeGrades.has(bg));
+      }
+    });
+    render();
+  });
+});
+
+document.getElementById('list-btn').addEventListener('click', () => {
+  view = 'list';
+  document.getElementById('list-btn').classList.add('active');
+  document.getElementById('cal-btn').classList.remove('active');
+  render();
+});
+document.getElementById('cal-btn').addEventListener('click', () => {
+  view = 'calendar';
+  document.getElementById('cal-btn').classList.add('active');
+  document.getElementById('list-btn').classList.remove('active');
+  render();
+});
+
+// ── ICS Export ────────────────────────────────────────────────────────────────
+function toICSDate(isoStr) {
+  // Returns YYYYMMDD for all-day events
+  return isoStr.replace(/-/g, '');
+}
+
+function escapeICS(str) {
+  return (str || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+}
+
+// RFC 7986 named colors mapped to our event types
+// Apple Calendar honors COLOR per-event; Google/Outlook show category color
+const TYPE_ICS_COLOR = {
+  'no-school':   'red',
+  'first-last':  'green',
+  'half-day':    'orange',
+  'assessment':  'purple',
+  'orientation': 'cyan',
+  'special':     'pink',
+  'grade-event': 'teal',
+};
+
+// Apple-specific hex colors (X-APPLE-CALENDAR-COLOR on VEVENT)
+const TYPE_APPLE_COLOR = {
+  'no-school':   '#ef4444',
+  'first-last':  '#16a34a',
+  'half-day':    '#f59e0b',
+  'assessment':  '#8b5cf6',
+  'orientation': '#0ea5e9',
+  'special':     '#db2777',
+  'grade-event': '#0d9488',
+};
+
+function buildICS() {
+  const filtered = EVENTS.filter(ev => eventAppliesToGrades(ev, activeGrades) && ev.start);
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//SA Calendar 2026-2027//EN',
+    'CALSCALE:GREGORIAN',
+    'X-WR-CALNAME:SA Elementary 2026-2027',
+    'X-WR-TIMEZONE:America/New_York',
+  ];
+
+  filtered.forEach((ev, i) => {
+    const dtstart = toICSDate(ev.start);
+    // DTEND for all-day is exclusive (day after last day)
+    const lastDay = ev.end || ev.start;
+    const endDate = new Date(lastDay + 'T12:00:00');
+    endDate.setDate(endDate.getDate() + 1);
+    const dtend = endDate.toISOString().slice(0,10).replace(/-/g,'');
+
+    const gradeStr = ev.grades ? `Grades: ${ev.grades.join(', ')}` : 'All Grades';
+    const desc = [gradeStr, ev.note].filter(Boolean).join(' · ');
+
+    lines.push(
+      'BEGIN:VEVENT',
+      `UID:sa-cal-2026-${i}@success-academy`,
+      `DTSTART;VALUE=DATE:${dtstart}`,
+      `DTEND;VALUE=DATE:${dtend}`,
+      `SUMMARY:${escapeICS(ev.name)}`,
+      `DESCRIPTION:${escapeICS(desc)}`,
+      `CATEGORIES:${escapeICS(TYPE_LABELS[ev.type])}`,
+      `COLOR:${TYPE_ICS_COLOR[ev.type]}`,
+      `X-APPLE-CALENDAR-COLOR:${TYPE_APPLE_COLOR[ev.type]}`,
+      'END:VEVENT',
+    );
+  });
+
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n');
+}
+
+document.getElementById('export-btn').addEventListener('click', () => {
+  const ics = buildICS();
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const gradeLabel = activeGrades.size === 5 ? 'All' : [...activeGrades].sort().join('-');
+  a.href = url;
+  a.download = `SA-Calendar-2026-2027-Grade${gradeLabel}.ics`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+// Initial render
+render();
+</script>
+</body>
+</html>
